@@ -115,6 +115,11 @@ class GameBrain {
     // The number of seconds to start the gameTimer with, or nil if playing an untimed or practice game or in learn mode.
     var gameLength: TimeInterval? = nil
 
+    // MARK: - Properties - Booleans
+
+    // Whether the game is paused due to being in an inactive state.
+    var isPaused: Bool = false
+
     // MARK: - Properties - Game Timer
 
     // The game timer.

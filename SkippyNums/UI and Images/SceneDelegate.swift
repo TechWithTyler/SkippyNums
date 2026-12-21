@@ -81,21 +81,23 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // This method pauses an in-progress game.
     func pauseGame() {
         // 1. Stop the game audio.
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate, !gameBrain.isPaused else { return }
         appDelegate.stopAudio()
         // 2. Pause the game timer.
         gameBrain.pauseGameTimer()
+        gameBrain.isPaused = true
     }
 
     // This method resumes an in-progress game.
     func resumeGame() {
         // 1. Reconfigure the audio session.
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate, gameBrain.isPaused else { return }
         appDelegate.configureAudioSession()
         // 2. If a timed game is in progress (the topmost view controller is the GameViewController and gameBrain.gameLength isn't nil), resume the game timer.
-        if let navigationController = window?.rootViewController as? UINavigationController, let gameViewController = navigationController.topViewController as? GameViewController, gameBrain.gameLength != nil {
+        if let navigationController = window?.rootViewController as? UINavigationController, let gameViewController = navigationController.topViewController as? GameViewController, (gameBrain.gameLength != nil && gameBrain.gameTimer == nil) {
                 gameViewController.setupGameTimer(toResume: true)
         }
+        gameBrain.isPaused = false
     }
 
 }
