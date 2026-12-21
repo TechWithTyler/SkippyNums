@@ -108,9 +108,9 @@ class GameBrain {
 
     // MARK: - Properties - Time Intervals
 
-    // The number of seconds left in the current game, or nil if playing an untimed or practice game or in learn mode.
+    // The number of seconds left in the current game, or 0 if playing an untimed or practice game or in learn mode.
     // TimeInterval is a type alias for Double, and is often used when a value is a number of seconds.
-    var gameTimeLeft: TimeInterval? = nil
+    var gameTimeLeft: TimeInterval = 0
 
     // The number of seconds to start the gameTimer with, or nil if playing an untimed or practice game or in learn mode.
     var gameLength: TimeInterval? = nil
@@ -347,7 +347,7 @@ class GameBrain {
 
     // MARK: - Game Timer
 
-    // This method winds up the game timer, calling the timer fire handler every second (or only once if playing an untimed or practice game to trigger a stat update), and calling the timer end handler when the timer ends.
+    // This method winds up the gameTimer, calling the timer fire handler every second (or only once if playing an untimed or practice game to trigger a stat update), and calling the timer end handler when the timer ends.
     func setupGameTimer(toResume: Bool = false, timerFireHandler: @escaping ((TimeInterval?) -> Void), timerEndHandler: @escaping (() -> Void)) {
         // 1. If gameLength is nil, call the timer fire handler once with a nil value and don't start the timer.
         guard gameLength != nil else {
@@ -356,14 +356,14 @@ class GameBrain {
         }
         // 2. If gameLength is specified, call the timer fire handler with the initial value and start the gameTimer. If starting a new game, set gameTimeLeft to gameLength.
         if !toResume {
-            gameTimeLeft = gameLength
+            gameTimeLeft = gameLength!
             timerFireHandler(gameTimeLeft)
         }
         gameTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [self] timer in
             // 3. Decrease gameTimeLeft by 1 every second.
-            gameTimeLeft! -= 1
+            gameTimeLeft -= 1
             // 4. If gameTimeLeft is (or falls below) 0 seconds, reset the gameTimer, play a buzzer sound, and call the timer end handler.
-            if gameTimeLeft! <= 0 {
+            if gameTimeLeft <= 0 {
                 resetGameTimer()
                 playTimeUpSound()
                 timerEndHandler()
@@ -384,8 +384,8 @@ class GameBrain {
     func resetGameTimer() {
         // 1. Stop the gameTimer.
         pauseGameTimer()
-        // 2. Reset gameTimeLeft and gameLength to nil.
-        gameTimeLeft = nil
+        // 2. Reset gameTimeLeft to 0 and gameLength to nil.
+        gameTimeLeft = 0
         gameLength = nil
     }
 
